@@ -1,7 +1,7 @@
 ﻿using System.Collections;
 using Net.Protocols.SSP;
 
-namespace simple_simulator;
+namespace SimpleSimulator;
 
 /// <summary>
 /// Groups entities under identified container

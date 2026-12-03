@@ -1,11 +1,11 @@
 ﻿using Net.Protocols.SSP;
 
-namespace simple_simulator;
+namespace SimpleSimulator;
 
 public class SimulatedEntity
 {
     private readonly string _marking;
-    Vec3 _velocity;
+    private Vec3 _velocity;
 
     public uint EntityId { get; private init; }
     public Vec3 Position
@@ -60,6 +60,10 @@ public class SimulatedEntity
         );
     }
     
+    public void Stop()
+    {
+        _velocity = new Vec3(0, 0, 0);
+    }
     
     public EntityStateUpdate GetStateUpdate(uint simhostNumber)
     {
@@ -77,10 +81,5 @@ public class SimulatedEntity
             IsActive = EntityIsActive.Active,
             IsMoving = _velocity.IsZero ? EntityIsMoving.Stationary : EntityIsMoving.Moving
         };
-    }
-
-    public void Stop()
-    {
-        _velocity = new Vec3(0, 0, 0);
     }
 }

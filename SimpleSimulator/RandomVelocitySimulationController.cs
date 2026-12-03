@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Hosting;
 
-namespace simple_simulator;
+namespace SimpleSimulator;
 
 public class RandomVelocitySimulationController(Simulator simulator, Random randomizer) : BackgroundService
 {

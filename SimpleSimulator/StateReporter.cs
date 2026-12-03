@@ -4,7 +4,7 @@ using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
 
-namespace simple_simulator;
+namespace SimpleSimulator;
 
 /// <summary>
 /// This reporter periodically sends the state of all entities in all sim hosts to a UDP endpoint.
@@ -38,8 +38,7 @@ public class UdpStateReporter : BackgroundService
     {
         while (!stoppingToken.IsCancellationRequested)
         {
-            var stateUpdates = _simulator
-                .CollectEntityStateUpdates(filter)
+            var stateUpdates = (await _simulator.CollectEntityStateUpdates(filter))
                 .Select(_CreateFullEntityUpdateMessage);
 
 
@@ -49,12 +48,15 @@ public class UdpStateReporter : BackgroundService
         }
     }
 
-    private Task<int> EmitDatagram(ProtocolUnit pu) => 
-        _udpClient.SendAsync(
-            pu.ToByteArray(), 
-            pu.ToByteArray().Length, 
-            _udpOptions.Value.Host, 
+    private Task<int> EmitDatagram(ProtocolUnit pu)
+    {
+        var datagram = pu.ToByteArray();
+        return _udpClient.SendAsync(
+            datagram,
+            datagram.Length,
+            _udpOptions.Value.Host,
             _udpOptions.Value.Port);
+    }
 
     private ProtocolUnit _CreateFullEntityUpdateMessage(EntityStateUpdate e) =>
         new()
@@ -62,7 +64,7 @@ public class UdpStateReporter : BackgroundService
             Header = new PUHeader()
             {
                 ProtocolVersion = _appOptions.Value.ProtocolVersion,
-                Exercise = _appOptions.Value.ExcerciseId,
+                Exercise = _appOptions.Value.ExerciseId,
                 PuType = PUType.EntityStateUpdate,
             },
             EntityStateUpdate = e
@@ -84,14 +86,20 @@ public class UdpStateReporter : BackgroundService
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
         // Start both loops concurrently
-        await Task.WhenAll(
-            LoopMovingUpdates(stoppingToken),
-            LoopStationaryUpdates(stoppingToken)
-        );  
-        
+        try
+        {
+            await Task.WhenAll(
+                LoopMovingUpdates(stoppingToken),
+                LoopStationaryUpdates(stoppingToken)
+            );  
+        }
+        catch (OperationCanceledException)
+        {
+            // Expected on shutdown, continue to the final deactivation updates
+        }
+
         // Before actually stopping, send final state update to indicate all entities are gone
-        var finalStateUpdates = _simulator
-            .CollectEntityStateUpdates(_ => true)
+        var finalStateUpdates = (await _simulator.CollectEntityStateUpdates(_ => true))
             .Select(DisableEntity)
             .Select(_CreateFullEntityUpdateMessage)
             .Select(EmitDatagram);

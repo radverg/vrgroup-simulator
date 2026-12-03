@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="simple-manager/simple-manager.csproj" />
-  <Project Path="simple-simulator/simple-simulator.csproj" />
+  <Project Path="SimpleManager/SimpleManager.csproj" />
+  <Project Path="SimpleSimulator/SimpleSimulator.csproj" />
 </Solution>
