@@ -38,7 +38,8 @@ Under the hood, a thread pool is used by default.
 Even though Tasks are primarily about concurrency, thread pool with more threads on multicore CPU will 
 still achieve real parallelism. 
 
-** Domain and serialization model are coupled together. **
+**Domain and serialization model are coupled together.**
+
 
 This is general drawback of OOP paradigm, which says behavior and data come together (under a class).  
 
