@@ -3,7 +3,7 @@ document describes a few details and decisions related to my implementation.
 
 Use `-h` or `--help` flag to show available options for the `SimpleSimulator`.
 
-#### AI contribution
+## AI contribution
 
 I designed and created whole `SimpleSimulator` project by myself, only asking 
 AI for necessary knowledge, e.g. how to use protobuf library or udp client. 
@@ -14,11 +14,10 @@ The second part, `SimpleManager`, was generated mostly by AI.
 Code style and design was established in the first part and AI completed
 the second part on that basis.
 
-AI decision worth noting is that it choose to establish a registry for entities. This makes sense - although
-states of all simulated entities are periodically received, several requirements bring the need to remember them, e.g. noticing new entity, entity deactivation or timeout, difference in frequencies of state printing to console and of updating the state.  
+AI decision worth noting is that it choose to establish a registry for entities in `SimpleManager`. This makes sense - although
+states of all simulated entities are periodically received, several requirements bring the need to remember them, e.g. noticing new entity, entity deactivation or timeout, difference in frequencies of state printing to console and of updating the state.
 
-
-#### Architecture and design tradeoffs
+## Architecture and design tradeoffs
 
 **Configuration sources and setup are separated from domain code, DI is used**
 
@@ -47,7 +46,7 @@ We could, without a problem, mix in functional design and separate serialization
 For this project I chose simpler design and just put serialization responsibilities to domain classes next to data being
 serialized. 
 
-#### Requirements
+## Requirements
 
 Mandatory requirements were implemented, with a few optional enhancements:
 - Multiple Entities Simulation
