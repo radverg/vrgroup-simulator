@@ -2,7 +2,7 @@
 
 namespace SimpleSimulator;
 
-public class ConsoleKeySimulationController(Simulator simulator) : BackgroundService
+public class ConsoleKeySimulationController(Simulator simulator) : BackgroundService, ISimulationController
 {
     /// <summary>
     /// How often to check for a pressed key.

@@ -12,6 +12,13 @@ using SimpleSimulator;
 // - logging
 // - running background services
 
+// Has to be handled before the builder, command line configuration provider rejects unknown short switches
+if (args.Any(a => a is "-h" or "--help"))
+{
+    HelpText.Write(Console.Out);
+    return;
+}
+
 var builder = Host.CreateApplicationBuilder(args);
 builder.Logging.AddSimpleConsole();
 builder.Services.AddOptions<AppOptions>()
@@ -55,22 +62,28 @@ var app = builder.Build();
 var simulator = app.Services.GetRequiredService<Simulator>();
 var randomizer = app.Services.GetRequiredService<Random>();
 
-// Add simulated entities to the simulator
-simulator.AddSimHost(
-    new SimHost(1, [
-        new SimulatedEntity(1, "Entity 1", new Vec3(0, 0, 0), new Vec3(1, 0, 0)),
-        new SimulatedEntity(2, "Entity 2", new Vec3(10, 10, 0), new Vec3(-1, 0, 0)),
-        new SimulatedEntity(3, "Entity 3", new Vec3(-5, -5, 0), new Vec3(0, 1, 0))
-    ])
-);
+// Add randomly generated sim hosts with entities to the simulator.
+// Numbers are assigned sequentially, so simulation addresses (simhost, entity) are unique.
+string[] units = ["Alpha", "Bravo", "Charlie", "Delta", "Echo", "Foxtrot"];
+string[] vehicles = ["M536", "T72", "BVP2", "Pandur", "Tatra 815"];
 
-simulator.AddSimHost(
-    new SimHost(2, [
-        new SimulatedEntity(1, "Entity 4", new Vec3(5, 5, 0), new Vec3(0, -1, 0)),
-        new SimulatedEntity(2, "Entity 5", new Vec3(-10, -10, 0), new Vec3(1, 1, 0))
-    ])
-);
-    
+double RandomInRange(double min, double max) => min + randomizer.NextDouble() * (max - min);
+
+var simHostCount = randomizer.Next(1, 4);
+for (uint simHostNumber = 1; simHostNumber <= simHostCount; simHostNumber++)
+{
+    var entityCount = randomizer.Next(1, 5);
+    var entities = Enumerable.Range(1, entityCount)
+        .Select(entityNumber => new SimulatedEntity(
+            (uint)entityNumber,
+            $"{randomizer.GetItems(units, 1)[0]} četa {randomizer.GetItems(vehicles, 1)[0]}",
+            new Vec3(RandomInRange(-10, 10), RandomInRange(-10, 10), 0),
+            new Vec3(RandomInRange(-1, 1), RandomInRange(-1, 1), 0)))
+        .ToList();
+
+    simulator.AddSimHost(new SimHost(simHostNumber, entities));
+}
+
 await app.RunAsync();
 
 

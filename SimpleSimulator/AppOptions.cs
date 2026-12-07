@@ -30,7 +30,6 @@ public class AppOptions
     /// Updates themselves receive the actually elapsed time, which may be slightly longer.
     /// Requirements say 50 Hz default
     /// </summary>
-    [Range(typeof(TimeSpan), "00:00:00.001", "00:01:00")]
     public TimeSpan SimulationUpdateDelta { get; set; } = TimeSpan.FromSeconds(1 / 50.0);
 
 }

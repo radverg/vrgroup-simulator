@@ -7,12 +7,13 @@ public class SimulatedEntity
     private readonly string _marking;
     private Vec3 _velocity;
 
-    public uint EntityId { get; private init; }
-    public Vec3 Position
+    private uint EntityId { get; }
+
+    private Vec3 Position
     {
         get;
         // Requirements say position Z should be 0, encapsulate that rule here
-        private set => field = value with {Z = 0};
+        set => field = value with {Z = 0};
     }
 
     public bool IsMoving => !_velocity.IsZero;
@@ -62,7 +63,7 @@ public class SimulatedEntity
     
     public void Stop()
     {
-        _velocity = new Vec3(0, 0, 0);
+        _velocity = Vec3.Zero;
     }
     
     public EntityStateUpdate GetStateUpdate(uint simhostNumber)

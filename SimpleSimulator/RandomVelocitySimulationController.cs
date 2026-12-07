@@ -2,7 +2,7 @@
 
 namespace SimpleSimulator;
 
-public class RandomVelocitySimulationController(Simulator simulator, Random randomizer) : BackgroundService
+public class RandomVelocitySimulationController(Simulator simulator, Random randomizer) : BackgroundService, ISimulationController
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {

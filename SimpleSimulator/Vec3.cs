@@ -23,8 +23,9 @@ public readonly record struct Vec3(
             Y = Y,
             Z = Z
         };
-
+    
     public bool IsZero => X == 0 && Y == 0 && Z == 0;
+    public static Vec3 Zero => new(0, 0, 0);
     
     // Axes per requirements: positive X - front, positive Y - right, positive Z - up.
     // Up/Down cursor keys move along X, Left/Right along Y.
